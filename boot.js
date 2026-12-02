@@ -1,0 +1,1 @@
+try{var __ld=window.__SEMS_LOCAL__;if(__ld){if(__ld.projects)localStorage.setItem('sems.projects.v1',JSON.stringify(__ld.projects));if(__ld.rules)localStorage.setItem('sems.rules.v1',JSON.stringify(__ld.rules));if(__ld.history)localStorage.setItem('sems.rules.history',JSON.stringify(__ld.history));window.__SEMS_LOCAL__=void 0;}}catch(e){}

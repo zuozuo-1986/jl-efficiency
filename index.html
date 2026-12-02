@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#22528f">
+    <title>监理项目效能分析测算系统</title>
+    
+    
+  <link rel="stylesheet" href="styles.css">
+</head>
+  <body>
+    <div id="root"></div>
+  
+<script type="text/template" id="MODEL_DOC_HTML">
+<div class="space-y-5" style="max-width:860px;margin:0 auto;padding:4px 8px 8px;">
+  <div class="rounded-xl border border-ink-200 bg-white" style="padding:22px 26px;">
+    <p class="text-[13px] text-ink-600" style="line-height:1.9;margin:0;">本页说明系统如何测算每一个新增业务项目的人员配置数量。核心理念是：<span class="font-semibold text-ink-800">合同产值</span>决定人力配置的可行区间，<span class="font-semibold text-ink-800">客情关系</span>与<span class="font-semibold text-ink-800">多运营商人员复用程度</span>决定在区间内的取值位置，而<span class="font-semibold text-ink-800">刚性底线</span>确保不会因系数下浮过度而突破履约能力红线。</p>
+  </div>
+
+  <div class="rounded-xl border border-ink-200 bg-white" style="padding:24px 26px;">
+    <h3 class="text-sm font-semibold text-ink-800" style="margin:0 0 18px;padding-left:14px;border-left:4px solid #22528f;">一、核心测算公式</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="rounded-lg bg-white border border-ink-200 font-mono text-[13px] text-ink-900 num" style="padding:12px 18px;overflow-x:auto;border-left:3px solid #d7e6f6;">底线 floor = 合同产值 ÷ 最大年人均劳产率<span class="not-italic" style="margin-left:10px;color:rgb(143 151 163);font-size:11px;">刚性下限</span></div>
+      <div class="rounded-lg bg-white border border-ink-200 font-mono text-[13px] text-ink-900 num" style="padding:12px 18px;overflow-x:auto;border-left:3px solid #d7e6f6;">限额 cap   = 合同产值 ÷ 最低年人均劳产率<span class="not-italic" style="margin-left:10px;color:rgb(143 151 163);font-size:11px;">刚性上限</span></div>
+      <div class="rounded-lg bg-white border border-ink-200 font-mono text-[13px] text-ink-900 num" style="padding:12px 18px;overflow-x:auto;border-left:3px solid #d7e6f6;">调整基数  = 限额 − 常驻甲方协理人数<span class="not-italic" style="margin-left:10px;color:rgb(143 151 163);font-size:11px;">协理不折算</span></div>
+      <div class="rounded-lg bg-white border border-ink-200 font-mono text-[13px] text-ink-900 num" style="padding:12px 18px;overflow-x:auto;border-left:3px solid #d7e6f6;">初步测算 = 调整基数 × 客情适配系数 × 兼职下浮系数 + 协理人数<span class="not-italic" style="margin-left:10px;color:rgb(143 151 163);font-size:11px;">协理原值加回</span></div>
+      <div class="rounded-lg bg-white border border-ink-200 font-mono text-[13px] text-ink-900 num" style="padding:12px 18px;overflow-x:auto;border-left:3px solid #d7e6f6;">核定人数 = MAX(初步测算, 底线)<span class="not-italic" style="margin-left:10px;color:rgb(143 151 163);font-size:11px;">四舍五入取整</span></div>
+    </div>
+    <p class="text-[12px] text-ink-400" style="margin:16px 0 0;line-height:1.8;">按人天结算的项目不进入上述链路，其人员配置直接来源于甲方采购量对应的足额人数，不受劳产率与底线约束。</p>
+  </div>
+
+  <div class="rounded-xl border border-ink-200 bg-white" style="padding:24px 26px;">
+    <h3 class="text-sm font-semibold text-ink-800" style="margin:0 0 20px;padding-left:14px;border-left:4px solid #22528f;">二、计算步骤详解</h3>
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">1</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">确定劳产率基准</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0 0 4px;">按「区域 + 运营商」查<span class="font-medium text-ink-700">双基准年人均劳产率表</span>，得到该场景的<span class="font-medium text-ink-700">最大年人均劳产率</span>（定底线）与<span class="font-medium text-ink-700">最低年人均劳产率</span>（定限额）。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">2</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">计算底线与限额（均四舍五入取整）</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0;"><span class="font-medium text-ink-700">底线</span>是人员配置的刚性下限——无论客情多好、复用多充分，都不得突破；<span class="font-medium text-ink-700">限额</span>是刚性上限。两者都按四舍五入取整。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">3</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">确定客情适配系数</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0 0 4px;"><span class="font-medium text-ink-700">省内</span>按运营商区间取值（联通 0.6–0.7 / 电信 0.7–0.8 / 移动 0.8–0.9 / 铁塔 0.8–0.9），可在区间内按实际客情选值，留空默认取上限（保守）；</p>
+            <p style="margin:0;"><span class="font-medium text-ink-700">省外</span>按客情类型取值（紧密 0.7–0.8 / 稳定 0.8–0.9 / 发展 0.9–1.0 / 风险 1.0），留空默认取下限。系数越低 = 人员配置越精简。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">4</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">确定兼职下浮系数</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0 0 4px;">按「已有存量业务组合 × 新增业务类型（通移电 / 铁塔）」<span class="font-medium text-ink-700">二维查表</span>得到。系数越低代表多运营商人员复用程度越高，可进一步精简配置。</p>
+            <p style="margin:0;">铁塔业务独立性强、甲方管控要求高，其人员复用给其他运营商的能力弱，因此涉及铁塔的场景系数普遍偏高（≥ 0.8）。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">5</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">计算现场监理调整基数</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0 0 4px;">调整基数 = 限额 − 常驻甲方协理人数。<span class="font-medium text-ink-700">协理人员不参与客情系数与下浮系数折算</span>，仅在最后原值加回。</p>
+            <p style="margin:0;">若协理人数已 ≥ 限额，则调整基数按 0 处理（全部为协理，无现场监理可优化空间）。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">6</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">初步测算</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0;">初步测算 = 调整基数 × 客情适配系数 × 兼职下浮系数 + 协理人数。这一步体现了「客情关系 + 人员复用」对现场监理人数的下浮作用。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">7</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">刚性兜底</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0;">若初步测算低于底线，强制取<span class="font-medium text-ink-700">底线人数</span>并标注「底线兜底」，提示该项目人力已被压至履约红线，不能再精简。</p>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div class="shrink-0 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center" style="width:26px;height:26px;margin-top:1px;flex:0 0 auto;">8</div>
+        <div style="flex:1 1 auto;min-width:0;border-left:1px solid #e6e9ee;padding-left:18px;">
+          <p class="text-sm font-semibold text-ink-800" style="margin:0 0 6px;">整数取整</p>
+          <div class="text-[12.5px] text-ink-500" style="line-height:1.8;">
+            <p style="margin:0;">最终核定人数按<span class="font-medium text-ink-700">四舍五入</span>取整数。结果若超过限额则封顶，低于底线则兜底。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-ink-200 bg-white" style="padding:24px 26px;">
+    <h3 class="text-sm font-semibold text-ink-800" style="margin:0 0 18px;padding-left:14px;border-left:4px solid #22528f;">三、固定执行口径（公司统一，不可更改）</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-lg bg-ink-50 border border-ink-100" style="padding:16px 18px;"><p class="text-sm font-medium text-ink-800" style="margin:0;">协理人数：原值加回</p><p class="text-[12px] text-ink-500" style="margin:10px 0 0;line-height:1.8;">常驻甲方协理人员<span class="font-semibold text-ink-700">不参与客情系数折算</span>，直接按原值加回。协理越多，可优化的现场监理基数越小，但核定人数不会因此减少。</p></div>
+      <div class="rounded-lg bg-ink-50 border border-ink-100" style="padding:16px 18px;"><p class="text-sm font-medium text-ink-800" style="margin:0;">取整：四舍五入</p><p class="text-[12px] text-ink-500" style="margin:10px 0 0;line-height:1.8;">底线、限额人数统一按<span class="font-semibold text-ink-700">四舍五入</span>取整，与方案文档示例一致（如 241 ÷ 15 ≈ 16.07 记为 16 人）。</p></div>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-ink-200 bg-white" style="padding:24px 26px;">
+    <h3 class="text-sm font-semibold text-ink-800" style="margin:0 0 14px;padding-left:14px;border-left:4px solid #22528f;">四、工作示例</h3>
+    <p class="text-[12.5px] text-ink-500" style="margin:0 0 16px;line-height:1.8;">以系统中预置的「示例铁塔监理项目」为例逐步演示（产值 241 万，协理 2 人）。</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="rounded-lg border border-ink-100" style="padding:14px 18px;border-left:3px solid #d7e6f6;"><p class="text-[12px] font-medium text-ink-700" style="margin:0;">① 劳产率基准（省外 · 铁塔，河北）</p><p class="text-[12px] text-ink-500 num" style="margin:6px 0 0;">最大年人均劳产率 = 15 万/人·年；最低 = 10 万/人·年</p></div>
+      <div class="rounded-lg border border-ink-100" style="padding:14px 18px;border-left:3px solid #d7e6f6;"><p class="text-[12px] font-medium text-ink-700" style="margin:0;">② 底线 / 限额</p><p class="text-[12px] text-ink-500 num" style="margin:6px 0 0;">底线 = 241 ÷ 15 = 16.07 → <span class="font-semibold text-ink-800">16 人</span>；限额 = 241 ÷ 10 = 24.1 → <span class="font-semibold text-ink-800">24 人</span></p></div>
+      <div class="rounded-lg border border-ink-100" style="padding:14px 18px;border-left:3px solid #d7e6f6;"><p class="text-[12px] font-medium text-ink-700" style="margin:0;">③ 客情系数（省外 · 发展型，取 1.0）</p><p class="text-[12px] text-ink-500 num" style="margin:6px 0 0;">发展型区间 [0.9, 1.0]，本案取 1.0（新进市场，稳住客情）</p></div>
+      <div class="rounded-lg border border-ink-100" style="padding:14px 18px;border-left:3px solid #d7e6f6;"><p class="text-[12px] font-medium text-ink-700" style="margin:0;">④ 兼职下浮系数（无存量 × 任意）</p><p class="text-[12px] text-ink-500 num" style="margin:6px 0 0;">二维查表 = <span class="font-semibold text-ink-800">1.0</span>（无复用可精简）</p></div>
+      <div class="rounded-lg border border-ink-100" style="padding:14px 18px;border-left:3px solid #d7e6f6;"><p class="text-[12px] font-medium text-ink-700" style="margin:0;">⑤ 调整基数</p><p class="text-[12px] text-ink-500 num" style="margin:6px 0 0;">24 − 2 = <span class="font-semibold text-ink-800">22 人</span></p></div>
+      <div class="rounded-lg border border-ink-100" style="padding:14px 18px;border-left:3px solid #d7e6f6;"><p class="text-[12px] font-medium text-ink-700" style="margin:0;">⑥ 初步测算</p><p class="text-[12px] text-ink-500 num" style="margin:6px 0 0;">22 × 1.0 × 1.0 + 2 = <span class="font-semibold text-ink-800">24 人</span></p></div>
+    </div>
+    <div class="rounded-lg bg-brand-50 border border-brand-100 flex items-center justify-between" style="margin-top:14px;padding:16px 20px;"><span class="text-sm font-medium text-brand-800">核定配置人数</span><span class="text-2xl font-bold text-brand-700 num">24 人</span></div>
+    <p class="text-[11.5px] text-ink-400" style="margin:10px 0 0;line-height:1.8;">因 24 ≥ 底线 16，无需兜底；同时也未超过限额 24。该结果与方案中廊坊项目示例一致。</p>
+    <div class="rounded-lg bg-ink-50 border border-ink-100" style="margin-top:16px;padding:16px 18px;"><p class="text-[12px] font-medium text-ink-700" style="margin:0;">对比示例（体现下浮与兜底）：某市联通传输项目</p><p class="text-[12px] text-ink-500 num" style="margin:8px 0 0;line-height:1.8;">产值 860 万、协理 4 人、省内联通客情系数 0.65、已有 2+ 运营商（通移电）下浮系数 0.7。<br/>底线 = 860÷30=28.67→<span class="font-semibold text-ink-800">29</span>；限额 = 860÷16.5=52.12→<span class="font-semibold text-ink-800">52</span>；调整基数 = 52−4=48；初步 = 48×0.65×0.7+4 = 25.84→<span class="font-semibold text-ink-800">26</span>；<br/>因 26 &lt; 底线 29，触发<span class="font-semibold text-ink-800">底线兜底</span> → 核定 <span class="font-semibold text-ink-800">29 人</span>。</p></div>
+  </div>
+
+  <p class="text-center text-[11px] text-ink-300" style="margin:4px 0 0;">本系统已对原《新增业务人员配置数量自动计算表》的公式按方案本意完成修正，以上模型即为最终计算口径。</p>
+</div></script>
+
+
+<span id="recharts_measurement_span" aria-hidden="true" style="position: absolute; top: -20000px; left: 0px; padding: 0px; margin: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; white-space: pre; font-size: 10px; letter-spacing: normal;">示例项目</span><script src="data.js"></script>
+<script src="boot.js"></script>
+<script src="app.js"></script>
+<script src="textedit.js"></script>
+</body></html>
